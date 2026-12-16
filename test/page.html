@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      body { margin: 0; font-family: sans-serif; }
+      #holder { max-width: 640px; margin: 16px auto; }
+    </style>
+  </head>
+  <body>
+    <div id="holder"></div>
+    <script src="/dist/adjuka-player.min.js"></script>
+    <script>
+      var query = new URLSearchParams(location.search);
+      window.events = [];
+      window.player = AdjukaPlayer.create({
+        container: '#holder',
+        layout: query.get('layout') || 'inline',
+        tags: JSON.parse(query.get('tags')),
+        rounds: Number(query.get('rounds') || 1),
+        pauseBetweenAdsMs: 100,
+        pauseAfterEmptyMs: 100,
+        vastTimeout: 1500,
+        mediaTimeout: 2500,
+        vpaidTimeout: 1500,
+        startWhenVisible: false,
+      }).on('*', function (detail, event) {
+        window.events.push(event + (detail.tag ? ':' + detail.tag.name : '') + (detail.code ? ':' + detail.code : '') + (detail.outcome ? ':' + detail.outcome : ''));
+      });
+    </script>
+  </body>
+</html>

@@ -1,23 +1,46 @@
-# Fluid Player
-[![Latest version](https://img.shields.io/github/v/release/fluid-player/fluid-player?include_prereleases&label=latest%20release&sort=semver&style=flat-square&logo=GitHub)](https://github.com/fluid-player/fluid-player/releases/latest)
-[![npm](https://img.shields.io/npm/v/fluid-player?style=flat-square&logo=npm)](https://www.npmjs.com/package/fluid-player)
+# AdJuKa Player
 
-## Version 3 released
+A small ads-only video player for adjuka.com and findsteamid.com. It replaces the Fluid Player fork on the `master` branch: about 23 KB minified (9 KB gzipped) instead of 211 KB, with only what an ad slot needs.
 
-A [new major version](https://github.com/fluid-player/fluid-player/pull/441) of Fluid Player has been released on May 20, 2020. Existing version 2 users are recommended to upgrade. [See quick setup guide](https://docs.fluidplayer.com/docs/integration/quick-setup/).
+## What it does
 
-## Overview
+- **Waterfall**: tags are tried top to bottom until one shows an ad. Every ad inside one VAST answer is tried as well, so an ad server's own fallback list is used in full.
+- **VAST 2, 3 and 4**: wrappers, error codes sent back to every wrapper, macros such as `[CACHEBUSTING]`, `[ERRORCODE]` and `[PAGEURL]`, quartile, skip, click, mute and pause tracking.
+- **VPAID 2 JavaScript ads**, with timeouts on every step.
+- **Google IMA**: a wrapper that points at Google is handed to the IMA SDK, because Google's demand only fills through it. The SDK is downloaded only when a tag needs it. The wrappers before it still get their impression and tracking calls.
+- **Recovery**: empty answers, HTTP errors, timeouts, CORS-only-without-cookies servers, missing video files (the next file is tried) and stalled playback all move on to the next ad.
+- **Two layouts**: `inline` in the page, or `corner`, a closable box that stays hidden until an ad plays.
 
-Fluid Player is a free HTML5 video player. It is lightweight, easy to integrate and has advanced VAST capabilities.
-The idea behind VAST, as well as the full VAST specification, can be found here: [VAST 4.0](https://www.iab.com/guidelines/digital-video-ad-serving-template-vast-4-0/).
+## Use
 
-## Documentation
-The integration and configuration of Fluid Player is fully outlined in [Fluid Player Documentation](http://docs.fluidplayer.com)
+```html
+<div id="ad"></div>
+<script src="adjuka-player.min.js"></script>
+<script>
+  AdjukaPlayer.create({
+    container: '#ad',
+    layout: 'inline',
+    rounds: 3,
+    tags: [
+      { name: 'first', url: 'https://example.com/vast?url=[PAGEURL]&cb=[CACHEBUSTING]' },
+      { name: 'google', url: 'https://example.com/other', engine: 'ima' },
+    ],
+  }).on('impression', function (detail) {
+    console.log('ad shown by', detail.tag.name);
+  });
+</script>
+```
 
-## License
+`engine` is `auto` (default), `ima` (whole tag through Google IMA) or `native` (never IMA).
 
-Fluid Player is licensed under the MIT License. View the [License File](LICENSE).
+Events: `request`, `loaded`, `impression`, `start`, `firstQuartile`, `midpoint`, `thirdQuartile`, `complete`, `skip`, `click`, `adError`, `noFill`, `adEnded`, `empty`, `finished`, `closed`. Listen to `*` for all of them.
 
-## Changelog
+## Build and test
 
-A full list of changes and updates can be found in the project [CHANGELOG](CHANGELOG.md).
+```
+npm install
+npm run build
+PLAYWRIGHT_PATH=/path/to/playwright npm test
+```
+
+The tests run the built file in Chrome against mock ad servers, a mock VPAID ad and a mock IMA SDK, at desktop and phone size.
