@@ -84,6 +84,11 @@ export function startServer(port, wildcardCors) {
         response.end('down');
         return;
       }
+      if (name === 'nocontent') {
+        response.writeHead(204);
+        response.end();
+        return;
+      }
       if (name === 'slow') {
         return;
       }

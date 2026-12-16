@@ -31,6 +31,11 @@ const scenarios = [
     noPixels: ['badmedia-impression'],
   },
   {
+    name: 'empty HTTP 204 answer counts as no ad',
+    tags: [MAIN + '/vast/nocontent', MAIN + '/vast/inline'],
+    events: ['noFill:tag1:303', 'adEnded:tag2:complete'],
+  },
+  {
     name: 'second video file is tried when the first is missing',
     tags: [MAIN + '/vast/secondfile'],
     events: ['adEnded:tag1:complete'],

@@ -72,7 +72,11 @@ async function playWrapper(player, tag, ad, wrapperChain) {
 /** Tries every ad of a VAST answer in order and returns how the first one that showed ended. */
 export async function playVast(player, tag, url, wrapperChain) {
   player.emit('request', { tag, url, depth: wrapperChain.length });
-  const vast = parseVast(await fetchVast(url, player.config.vastTimeout));
+  const answer = await fetchVast(url, player.config.vastTimeout);
+  if (!answer.trim()) {
+    throw new AdError(VastError.NO_ADS, 'Ad server had no ad');
+  }
+  const vast = parseVast(answer);
   if (!vast.ads.length) {
     firePixels(vast.errorUrls, { ERRORCODE: VastError.NO_ADS });
     throw new AdError(VastError.NO_ADS, 'Ad server had no ad');
@@ -87,7 +91,7 @@ export async function playVast(player, tag, url, wrapperChain) {
       firePixels(ad.errorUrls, { ERRORCODE: adError.code });
       if (!adError.reported) {
         adError.reported = true;
-        player.emit('adError', { tag, adSystem: ad.adSystem, code: adError.code, message: adError.message, url });
+        player.emit('adError', { tag, adSystem: ad.adSystem, code: adError.code, message: adError.message, url: ad.wrapperUrl || url });
       }
       if (adError.afterImpression || player.stopped) {
         throw adError;
